@@ -1,0 +1,47 @@
+# /etc/nginx/sites-available/gimmytour  (ganti domain & path)
+# SSL: jalankan `certbot --nginx -d gimmytour.com -d www.gimmytour.com`
+
+server {
+    listen 80;
+    server_name gimmytour.com www.gimmytour.com;
+    return 301 https://gimmytour.com$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name gimmytour.com;
+    # ssl_certificate / ssl_certificate_key dikelola certbot
+
+    client_max_body_size 15M;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    root /var/www/gimmytour/frontend/dist;
+    index index.html;
+
+    # Aset Vite ber-hash: cache lama
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Foto upload (hasil kompres WebP)
+    location /media/ {
+        alias /var/www/gimmytour/backend/media/;
+        expires 30d;
+        add_header Cache-Control "public";
+    }
+
+    location /static/ {
+        alias /var/www/gimmytour/backend/staticfiles/;
+        expires 30d;
+    }
+
+    location /api/   { include proxy_params; proxy_pass http://127.0.0.1:8000; }
+    location /admin/ { include proxy_params; proxy_pass http://127.0.0.1:8000; }
+
+    # SPA fallback untuk react-router
+    location / {
+        try_files $uri /index.html;
+    }
+}

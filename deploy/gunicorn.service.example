@@ -1,0 +1,14 @@
+# /etc/systemd/system/gimmytour.service
+[Unit]
+Description=Gimmy Tour Django (gunicorn)
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/gimmytour/backend
+EnvironmentFile=/var/www/gimmytour/backend/.env
+ExecStart=/var/www/gimmytour/backend/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
